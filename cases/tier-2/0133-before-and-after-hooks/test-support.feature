@@ -1,5 +1,5 @@
 @tier-2 @proposal-0133 @capability-testing
-Feature: Hooks before and after in test support
+Feature: Wrapping hooks in test support
   Checks proposal 0133 (hooks before and after a journey, a step and an
   attempt) with proposal 0108 (Test support): the recording reporter assembles
   each line of the path from the fields of its event. The path gains `<step>
@@ -29,7 +29,7 @@ Feature: Hooks before and after in test support
       | ship attempt 1 succeeded             |
       | journey succeeded                    |
 
-  Scenario: The path of a failing before step
+  Scenario: The path of a step whose before step hook fails
     Given the step policies and their hooks:
       | policy | hook        | fails with |
       | lock   | before step | no lock    |
@@ -44,7 +44,7 @@ Feature: Hooks before and after in test support
       | charge given up: before hook failed |
       | journey failed at charge: no lock   |
 
-  Scenario: The path of a failing before attempt
+  Scenario: The path of an attempt whose before attempt hook fails
     Given the step policies and their hooks:
       | policy | hook           | fails with    |
       | tx     | before attempt | no connection |
@@ -59,7 +59,7 @@ Feature: Hooks before and after in test support
       | charge given up: before hook failed                |
       | journey failed at charge: no connection            |
 
-  Scenario: The path of a failing after attempt after a success
+  Scenario: The path of a successful attempt whose after attempt hook fails
     Given the step policies and their hooks:
       | policy | hook          | fails with    |
       | tx     | after attempt | commit failed |
@@ -75,7 +75,7 @@ Feature: Hooks before and after in test support
       | charge given up: after hook failed                |
       | journey failed at charge: commit failed           |
 
-  Scenario: The path of a failing after step after a success
+  Scenario: The path of a successful step whose after step hook fails
     Given the step policies and their hooks:
       | policy | hook       | fails with    |
       | tx     | after step | settle failed |
@@ -91,7 +91,7 @@ Feature: Hooks before and after in test support
       | charge given up: after hook failed      |
       | journey failed at charge: settle failed |
 
-  Scenario: The path of a journey failed by before journey, which names no step
+  Scenario: The path of a journey failed by its before journey hook names no step
     Given the workflow policies and their hooks:
       | policy | hook           | returns      | code      |
       | check  | before journey | FailWorkflow | bad input |
@@ -104,7 +104,7 @@ Feature: Hooks before and after in test support
       | line                      |
       | journey failed: bad input |
 
-  Scenario: The path of a failing before journey
+  Scenario: The path of a journey whose before journey hook fails
     Given the workflow policies and their hooks:
       | policy | hook           | fails with        |
       | check  | before journey | rules unavailable |
@@ -118,7 +118,7 @@ Feature: Hooks before and after in test support
       | journey before hook failed: rules unavailable |
       | journey aborted: hook failed                  |
 
-  Scenario: The path of a failing after journey after a success
+  Scenario: The path of a successful journey whose after journey hook fails
     Given the workflow policies and their hooks:
       | policy | hook          | fails with |
       | audit  | after journey | audit down |

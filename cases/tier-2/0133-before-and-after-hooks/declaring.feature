@@ -1,5 +1,5 @@
 @tier-2 @proposal-0133
-Feature: Declaring before and after hooks
+Feature: Declaring wrapping hooks
   Checks proposal 0133 (hooks before and after a journey, a step and an
   attempt): any number of the policies attached to a step, or to a workflow,
   may define each of the six hooks, so `hook defined twice` does not apply to
@@ -9,7 +9,7 @@ Feature: Declaring before and after hooks
   attempts, which always exist; a required one is the violation `required
   request in after hook`, found when the workflow is built.
 
-  Scenario: Several policies of one step and of the workflow may define the same before and after hooks
+  Scenario: Two policies of one step may define the same wrapping hook, and so may two workflow policies
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | before step   |
@@ -26,7 +26,7 @@ Feature: Declaring before and after hooks
     When the workflow runs
     Then the journey succeeded
 
-  Scenario: Hook defined twice still applies to the hooks of tier 1 beside the new ones
+  Scenario: Two policies of one step may both define the same wrapping hook, such as after step, but not the same outcome hook, such as the success hook
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | after step      |
@@ -41,7 +41,7 @@ Feature: Declaring before and after hooks
       | violation          |
       | hook defined twice |
 
-  Scenario: A required request for step data in after attempt is refused
+  Scenario: An after attempt hook that requires what the step contributed is refused
     Given a step policy "tx" defines the hook "after attempt"
     And the hook "after attempt" of policy "tx" requests step data "receipt" of type string
     Given a workflow "orders" with the steps:
@@ -53,7 +53,7 @@ Feature: Declaring before and after hooks
       | required request in after hook |
     And no journey ID was produced
 
-  Scenario: A required request for data from the workflow in after journey is refused
+  Scenario: An after journey hook that requires data from the workflow is refused
     Given a workflow policy "audit" defines the hook "after journey"
     And the hook "after journey" of policy "audit" requests data from the workflow "order" of type string
     Given a workflow "orders" with the policies "audit" and the steps:
@@ -64,7 +64,7 @@ Feature: Declaring before and after hooks
       | violation                      |
       | required request in after hook |
 
-  Scenario: A required request for the failure reason in after step is refused
+  Scenario: An after step hook that requires the failure reason is refused
     Given the step policies and their hooks:
       | policy | hook       |
       | tx     | after step |
@@ -77,7 +77,7 @@ Feature: Declaring before and after hooks
       | violation                      |
       | required request in after hook |
 
-  Scenario: After hooks may require what always exists
+  Scenario: After hooks may require the step's name, the attempt number, the ending, the number of attempts and the journey ID
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -100,7 +100,7 @@ Feature: Declaring before and after hooks
       | tx     | after step    |           | 1                  |                |           |            |
     And the journey succeeded
 
-  Scenario: Before hooks may require data from the workflow, and a missing one aborts the journey
+  Scenario: When data a before attempt hook requires is missing, the journey is aborted and the after attempt hook still runs
     Given the step policies and their hooks:
       | policy | hook           |
       | tx     | before attempt |

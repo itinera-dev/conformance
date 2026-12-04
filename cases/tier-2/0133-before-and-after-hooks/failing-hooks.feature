@@ -1,5 +1,5 @@
 @tier-2 @proposal-0133
-Feature: Before and after hooks that fail
+Feature: Wrapping hooks that fail
   Checks proposal 0133 (hooks before and after a journey, a step and an
   attempt): a failing before or after hook is recorded by `before_hook_failed`
   or `after_hook_failed`. A failing `before step` gives the step up with no
@@ -12,7 +12,7 @@ Feature: Before and after hooks that fail
   failing after hook is recorded and changes nothing. The other after hooks of
   the level still run, and the first failure's error is the one carried.
 
-  Scenario: A failing before step gives the step up with no attempt, and on step failure is not called
+  Scenario: A before step hook that fails with an error gives the step up before any attempt, without calling the failure hook
     Given the step policies and their hooks:
       | policy | hook            | fails with |
       | lock   | before step     | no lock    |
@@ -38,7 +38,7 @@ Feature: Before and after hooks that fail
     And the result's failure carries no reason
     And the result's failure carries the error "no lock"
 
-  Scenario: A failing before attempt is the attempt's outcome fact, and the attempt goes the abnormal termination path
+  Scenario: A before attempt hook that fails with an error ends the attempt as an abnormal termination, without building the step
     Given the step policies and their hooks:
       | policy | hook                         | fails with    |
       | tx     | before attempt               | no connection |
@@ -71,7 +71,7 @@ Feature: Before and after hooks that fail
     And the result's failure has the cause "before hook failed"
     And the result's failure carries the error "no connection"
 
-  Scenario: A failing before attempt is retried while the retry budget lasts, with a fresh before attempt
+  Scenario: An attempt whose before attempt hook fails with an error is retried while retries remain, and the hook runs again
     Given the step policies and their hooks:
       | policy | hook           | fails with    | on attempt |
       | tx     | before attempt | no connection | 1          |
@@ -91,7 +91,7 @@ Feature: Before and after hooks that fail
     And step "charge" ended as succeeded after 2 attempts
     And the journey succeeded
 
-  Scenario: A step with a rescue step is rescued when its before attempt fails
+  Scenario: A step whose before attempt hook fails with an error is rescued by its rescue step
     Given the step policies and their hooks:
       | policy | hook           | fails with    | on attempt |
       | tx     | before attempt | no connection | 1          |
@@ -112,7 +112,7 @@ Feature: Before and after hooks that fail
       | step_succeeded     | charge        | 2       |                    |               |
     And the journey succeeded
 
-  Scenario: A failing after attempt after a success goes the abnormal termination path and is retried
+  Scenario: An after attempt hook that fails with an error after a success discards the attempt's contributions, and the step is retried
     Given the step policies and their hooks:
       | policy | hook          | fails with    | on attempt |
       | tx     | after attempt | commit failed | 1          |
@@ -145,7 +145,7 @@ Feature: Before and after hooks that fail
       | receipt | "R-2" |
     And the journey succeeded
 
-  Scenario: A failing after attempt after a success with no retry budget gives the step up, and nothing is committed
+  Scenario: An after attempt hook that fails with an error after a success, with no retries left, gives the step up and commits nothing
     Given the step policies and their hooks:
       | policy | hook            | fails with    |
       | tx     | after attempt   | commit failed |
@@ -167,7 +167,7 @@ Feature: Before and after hooks that fail
     And the result's failure has the cause "after hook failed"
     And the result's failure carries the error "commit failed"
 
-  Scenario: A failing after attempt after a failure is recorded and changes nothing
+  Scenario: An after attempt hook that fails with an error after a failed attempt is recorded and changes nothing
     Given the step policies and their hooks:
       | policy | hook          | fails with      |
       | tx     | after attempt | rollback failed |
@@ -187,7 +187,7 @@ Feature: Before and after hooks that fail
     And the result names the failed step "charge" with the code "declined"
     And the result's failure has the cause "failure"
 
-  Scenario: A failing after step after a success gives the step up, and on step failure runs
+  Scenario: An after step hook that fails with an error after a success gives the step up instead, commits nothing and calls the failure hook
     Given the step policies and their hooks:
       | policy | hook            | fails with    |
       | tx     | after step      | settle failed |
@@ -211,7 +211,7 @@ Feature: Before and after hooks that fail
     And the result's failure has the cause "after hook failed"
     And the result's failure carries the error "settle failed"
 
-  Scenario: A failing after journey after a success fails the journey
+  Scenario: An after journey hook that fails with an error after a success fails the journey
     Given the workflow policies and their hooks:
       | policy | hook                | fails with |
       | audit  | after journey       | audit down |
@@ -233,7 +233,7 @@ Feature: Before and after hooks that fail
     And the result's failure has the cause "after hook failed"
     And the result's failure carries the error "audit down"
 
-  Scenario: One of two after attempt hooks failing does not stop the other
+  Scenario: When one after attempt hook fails with an error, the others still run
     Given the step policies and their hooks:
       | policy | hook          | fails with |
       | tx     | after attempt |            |
@@ -251,7 +251,7 @@ Feature: Before and after hooks that fail
       | tx     | after attempt |
     And the result names the failed step "charge" with the code "declined"
 
-  Scenario: When several after hooks of a level fail, the first failure's error is carried, and the others receive the ending the level began with
+  Scenario: When two after step hooks fail, the first error is the one reported, and the second hook still receives the ending succeeded
     Given the step policies and their hooks:
       | policy | hook       | fails with     |
       | tx     | after step | second failure |
@@ -269,7 +269,7 @@ Feature: Before and after hooks that fail
     And the result's failure has the cause "after hook failed"
     And the result's failure carries the error "first failure"
 
-  Scenario: The after hooks of a before hook that failed still run, and those of a before hook never called do not
+  Scenario: When a before step hook fails with an error, the after step hooks still run, except for policies whose before step hook was never reached
     Given the step policies and their hooks:
       | policy | hook        | fails with |
       | tx     | before step |            |

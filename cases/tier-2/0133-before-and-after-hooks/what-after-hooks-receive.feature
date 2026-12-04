@@ -10,7 +10,7 @@ Feature: What the after hooks receive
   succeeded, failed or aborted. The ending and the number of attempts always
   exist; everything else is requested as optional.
 
-  Scenario: After attempt and after step receive the endings and the number of attempts of a step tried three times
+  Scenario: The after hooks receive the ending of each attempt, of the step and of the journey, and the number of attempts
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -41,7 +41,7 @@ Feature: What the after hooks receive
       | audit  | after journey | succeeded                               |                    |
     And the journey succeeded
 
-  Scenario: After attempt receives the failure's reason and the attempt's contributions, as optional
+  Scenario: The after attempt hook may receive a failed attempt's reason and contributions
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -62,7 +62,7 @@ Feature: What the after hooks receive
     And the hook "after attempt" of policy "tx" received step data "receipt" = "R-1"
     And the journey failed
 
-  Scenario: After attempt receives the error of an abnormal termination, as optional
+  Scenario: The after attempt hook may receive the error that ended an attempt abnormally
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -82,7 +82,7 @@ Feature: What the after hooks receive
       | tx     | after attempt | timeout | none           |
     And the journey failed
 
-  Scenario: After step receives the cause a step was given up for and its last reason
+  Scenario: The after step hook receives why the step was given up and its last failure reason
     Given the step policies and their hooks:
       | policy | hook       |
       | tx     | after step |
@@ -110,7 +110,7 @@ Feature: What the after hooks receive
       | audit  | after journey | failed  |                    |                   |
     And the hook "after step" of policy "tx" received the failure reason with code "declined", message "no" and details {}
 
-  Scenario: After step receives the ending bypassed and no attempt, and nothing it cannot have
+  Scenario: The after step hook of a bypassed step receives the ending bypassed, no attempts, and no cause or reason
     Given the step policies and their hooks:
       | policy | hook        | returns | code |
       | gate   | before step | bypass  | off  |
@@ -130,7 +130,7 @@ Feature: What the after hooks receive
       | gate   | after step | bypassed | 0                  | none  | none           |
     And the journey succeeded
 
-  Scenario: Before hooks receive the step's name and the attempt number
+  Scenario: The before step hook receives the step's name, and the before attempt hook the attempt number
     Given the step policies and their hooks:
       | policy | hook           |
       | tx     | before step    |
