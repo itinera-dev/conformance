@@ -10,7 +10,7 @@ Feature: A before journey hook that fails the journey or fails itself
   when the policy defines none. A `before journey` that fails aborts the
   journey with `hook failed`, and the paired `after journey` hooks still run.
 
-  Scenario: FailWorkflow from before journey fails the journey before its first step
+  Scenario: A before journey hook that returns FailWorkflow fails the journey before any step runs
     Given the workflow policies and their hooks:
       | policy | hook                | returns      | code      |
       | trail  | after journey       |              |           |
@@ -44,7 +44,7 @@ Feature: A before journey hook that fails the journey or fails itself
     And the result's failure reason has the code "bad input"
 
   @invalid-lifecycle
-  Scenario: FinishWorkflow from before journey aborts the journey with invalid lifecycle
+  Scenario: A before journey hook that returns FinishWorkflow aborts the journey as an invalid lifecycle
     Given the workflow policies and their hooks:
       | policy | hook           | returns        |
       | check  | before journey | FinishWorkflow |
@@ -56,7 +56,7 @@ Feature: A before journey hook that fails the journey or fails itself
     And no step ran
     And the journey was aborted with the abort reason "invalid lifecycle"
 
-  Scenario: A before journey hook that fails aborts the journey, and the paired after journey hooks run
+  Scenario: A before journey hook that fails with an error aborts the journey, and the after journey hooks still run, except for policies whose before journey hook was never reached
     Given the workflow policies and their hooks:
       | policy | hook                | fails with       |
       | trail  | after journey       |                  |

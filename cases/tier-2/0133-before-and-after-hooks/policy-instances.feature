@@ -1,5 +1,5 @@
 @tier-2 @proposal-0133
-Feature: Policy instances for the step hooks
+Feature: Policy instances for the before and after step hooks
   Checks proposal 0133 (hooks before and after a journey, a step and an
   attempt): `before step` and `after step` use one instance of each step
   policy that defines either of them, built at the step's turn before `before
@@ -8,7 +8,7 @@ Feature: Policy instances for the step hooks
   for each attempt. When building the step's instance fails, the journey is aborted with
   `policy could not be built`, naming the step and the policy, with no attempt.
 
-  Scenario: A step policy with step hooks is built once for the step and once for each attempt
+  Scenario: A step policy with a before or after step hook is built once for the step and again for each attempt
     Given the step policies and their hooks:
       | policy | hook           |
       | tx     | before step    |
@@ -27,7 +27,7 @@ Feature: Policy instances for the step hooks
     Then the policy "tx" was built 3 times
     And the journey succeeded
 
-  Scenario: A step policy without step hooks is built only for each attempt
+  Scenario: A step policy with no before or after step hook is built only for each attempt
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | before attempt  |
@@ -46,7 +46,7 @@ Feature: Policy instances for the step hooks
     And the policy "audit" was built 2 times
     And the journey succeeded
 
-  Scenario: A step policy with step hooks that fails when built aborts the journey before the first attempt
+  Scenario: A step policy with a before step hook that cannot be built aborts the journey before the step's first attempt
     Given a step policy "broken" defines the hook "before step"
     And the policy "broken" fails when it is built
     Given a workflow "orders" with the steps:

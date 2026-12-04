@@ -9,7 +9,7 @@ Feature: A before step hook that bypasses its step
   the policies whose `before step` was called run, and the journey moves on. A
   lifecycle from `before step` is an `invalid lifecycle`.
 
-  Scenario: The second of three before step hooks bypasses the step
+  Scenario: A bypassed step is never built, the later before step hooks are not called, and the journey moves on
     Given the step policies and their hooks:
       | policy | hook        | returns | code              |
       | first  | before step |         |                   |
@@ -45,7 +45,7 @@ Feature: A before step hook that bypasses its step
     And step "ship" ended as succeeded after 1 attempts
     And the journey succeeded
 
-  Scenario: A bypass without a reason bypasses the step
+  Scenario: A step may be bypassed without a reason
     Given the step policies and their hooks:
       | policy | hook        | returns |
       | gate   | before step | bypass  |
@@ -60,7 +60,7 @@ Feature: A before step hook that bypasses its step
     And step "discount" ended as bypassed after 0 attempts
     And the journey succeeded
 
-  Scenario: A bypassed step's contributions never reach the data bag, and its outcome hooks are not called
+  Scenario: A bypassed step contributes nothing, and none of its outcome hooks is called
     Given the step policies and their hooks:
       | policy | hook            | returns | code |
       | gate   | before step     | bypass  | off  |
@@ -76,7 +76,7 @@ Feature: A before step hook that bypasses its step
     And the journey succeeded
 
   @invalid-lifecycle
-  Scenario: A lifecycle returned by before step aborts the journey with invalid lifecycle
+  Scenario: A before step hook that returns FinishWorkflow aborts the journey as an invalid lifecycle
     Given the step policies and their hooks:
       | policy | hook        | returns        |
       | gate   | before step | FinishWorkflow |
