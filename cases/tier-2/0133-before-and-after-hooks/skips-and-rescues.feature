@@ -9,7 +9,7 @@ Feature: After hooks for a skipped attempt and around a rescue
   step's `step_given_up`, with the ending failed, before `after journey` and
   `journey_failed`.
 
-  Scenario: A skipped step runs its after hooks before its contributions are discarded
+  Scenario: A skipped step runs its after hooks, with the ending skipped, before its contributions are discarded
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -40,7 +40,7 @@ Feature: After hooks for a skipped attempt and around a rescue
     And step "discount" ended as skipped after 1 attempts
     And the journey succeeded
 
-  Scenario: After attempt runs for an attempt that goes to a rescue step, and no hook runs for the rescue step
+  Scenario: The after attempt hook runs for an attempt that is rescued, and no wrapping hook runs for the rescue step
     Given the step policies and their hooks:
       | policy | hook           |
       | tx     | before attempt |

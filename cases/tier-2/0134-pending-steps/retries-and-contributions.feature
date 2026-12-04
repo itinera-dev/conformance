@@ -14,7 +14,7 @@ Feature: Pendings, retries, rescues and contributions
     And the workflow allows pending steps
     And step "payment" may be pending, with a pending budget of 2
 
-  Scenario: Pendings do not spend the retry budget
+  Scenario: Reporting pending does not use up the step's retries
     Given step "payment" allows 1 retries
     And step "payment" attempts:
       | attempt | outcome | code        |
@@ -36,7 +36,7 @@ Feature: Pendings, retries, rescues and contributions
     And step "payment" ended as succeeded after 4 attempts
     And the journey succeeded
 
-  Scenario: A pending attempt is not rescued, and a failure after it is
+  Scenario: An attempt that reports pending is not rescued, but a later failure is
     Given step "payment" has a rescue step
     And step "payment" attempts:
       | attempt | outcome | code    |
@@ -58,7 +58,7 @@ Feature: Pendings, retries, rescues and contributions
       | step_succeeded  | payment        | 3       |         |                |
     And the journey succeeded
 
-  Scenario: A pending attempt's contributions are discarded
+  Scenario: The contributions of an attempt that reports pending are discarded
     Given step "payment" attempts:
       | attempt | outcome | contributes             |
       | 1       | pending | {"status": "requested"} |
@@ -74,7 +74,7 @@ Feature: Pendings, retries, rescues and contributions
     And the journey succeeded
 
   @proposal-0133
-  Scenario: After attempt runs after each pending attempt, before its contributions are discarded and its decision
+  Scenario: The after attempt hook runs after each attempt that reports pending, before its contributions are discarded and the pending hook runs
     Given step "payment" attempts:
       | attempt | outcome | contributes             |
       | 1       | pending | {"status": "requested"} |

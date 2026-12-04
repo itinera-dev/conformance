@@ -12,7 +12,7 @@ Feature: Declaring pending steps
   and settings.
 
   @pending-not-declared
-  Scenario: A step not declared may be pending that reports pending aborts the journey
+  Scenario: A step not declared as one that may be pending aborts the journey when it reports pending
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -43,7 +43,7 @@ Feature: Declaring pending steps
       | journey_aborted | payment_rescue | pending not declared |
     And the journey was aborted with the abort reason "pending not declared"
 
-  Scenario: A step that may be pending in a workflow that does not allow it is refused
+  Scenario: A step that may be pending is refused in a workflow that does not allow pending steps
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -53,7 +53,7 @@ Feature: Declaring pending steps
       | violation           |
       | pending not allowed |
 
-  Scenario: Waiting for a step the workflow does not have is refused
+  Scenario: A step that waits for a step the workflow does not have is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | receipt | success |
@@ -65,7 +65,7 @@ Feature: Declaring pending steps
       | violation            |
       | invalid pending wait |
 
-  Scenario: Waiting for a step that cannot be pending is refused
+  Scenario: A step that waits for a step that cannot be pending is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -78,7 +78,7 @@ Feature: Declaring pending steps
       | violation            |
       | invalid pending wait |
 
-  Scenario: Waiting for itself is refused
+  Scenario: A step that waits for itself is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | receipt | success |
@@ -90,7 +90,7 @@ Feature: Declaring pending steps
       | violation            |
       | invalid pending wait |
 
-  Scenario: Waiting for a step declared later is refused
+  Scenario: A step that waits for a step declared after it is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | receipt | success |
@@ -126,7 +126,7 @@ Feature: Declaring pending steps
       | violation              |
       | pending budget missing |
 
-  Scenario: A negative default nbf is refused
+  Scenario: A negative default not-before delay is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -150,7 +150,7 @@ Feature: Declaring pending steps
       | violation               |
       | invalid pending setting |
 
-  Scenario: A pending setting on a step that cannot be pending is refused
+  Scenario: A pending setting, such as a weight, on a step that cannot be pending is refused
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -161,7 +161,7 @@ Feature: Declaring pending steps
       | violation               |
       | invalid pending setting |
 
-  Scenario: Waits declared by a step that cannot be pending are refused
+  Scenario: A step that cannot be pending may not wait for other steps
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -187,7 +187,7 @@ Feature: Declaring pending steps
       | violation               |
       | invalid pending setting |
 
-  Scenario: The listing shows that the workflow allows pending steps, and each pending step's waits and settings
+  Scenario: The listing shows that the workflow allows pending steps, and the waits and settings of each step that may be pending
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |

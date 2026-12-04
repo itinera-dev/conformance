@@ -12,7 +12,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
   that comes before the cancellation is honoured stands.
 
   @proposal-0133 @proposal-0134
-  Scenario: A cancellation while waiting stops at once and abandons the pending and waiting steps
+  Scenario: A journey cancelled while waiting for a pending step stops at once, and abandons its pending and waiting steps
     Given the step policies and their hooks:
       | policy | hook       |
       | tx     | after step |
@@ -47,7 +47,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
     And the run ended as cancelled
 
   @proposal-0133
-  Scenario: A failing after hook during cleanup is recorded, the others run, and nothing aborts
+  Scenario: After a cancellation, an after hook that fails with an error is recorded, the other after hooks still run, and the journey stays cancelled
     Given the step policies and their hooks:
       | policy | hook          | fails with |
       | tx     | after attempt |            |
@@ -67,7 +67,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
     And the run ended as cancelled
 
   @proposal-0133
-  Scenario: A reporter that fails during cleanup receives nothing more, and the others receive journey_cancelled
+  Scenario: After a cancellation, a reporter that fails receives nothing more, and the other reporters still learn that the journey was cancelled
     Given a step policy "tx" defines the hook "after attempt"
     And the hook "after attempt" of policy "tx" emits journey_info "rolling back"
     Given a workflow "orders" with the steps:
@@ -83,7 +83,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
     And the reporter "trace" did not receive the event "journey_aborted"
     And the run ended as cancelled
 
-  Scenario: A token triggered before run is called means there is no journey
+  Scenario: A journey cancelled before it runs never starts
     Given a workflow "orders" with the steps:
       | step   | outcome |
       | charge | success |
@@ -94,7 +94,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
     And the run ended as cancelled
 
   @proposal-0133
-  Scenario: A token triggered once after journey has started changes nothing
+  Scenario: A cancellation that comes once the after journey hooks have started changes nothing
     Given the workflow policies and their hooks:
       | policy | hook                |
       | audit  | after journey       |
@@ -111,7 +111,7 @@ Feature: Cleanup after a cancellation, and when a cancellation counts
     And the last event is "journey_succeeded"
     And the journey succeeded
 
-  Scenario: An abort that comes before the cancellation is honoured stands
+  Scenario: A journey aborted before a cancellation takes effect stays aborted
     Given a workflow "orders" with the steps:
       | step   | inputs          | outcome |
       | charge | amount: integer | success |
