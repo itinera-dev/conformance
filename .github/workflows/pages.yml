@@ -1,0 +1,87 @@
+name: Pages
+
+# Publishes the scenario pages (FORMAT.md, "The scenario pages") on the branch
+# gh-pages, which GitHub Pages serves: a push of main or of a tag adds that
+# version to cases/, beside the others, and a run by hand adds the tags it is
+# given, such as those made before this workflow existed.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: The tags to publish, separated by spaces, or all
+        required: true
+
+permissions:
+  contents: read
+
+# One run at a time for each ref and event, so that an older run never pushes
+# after a newer one.
+concurrency:
+  group: pages-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish the version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: marlon-sousa/gherkin-glass-action/publish@v2
+        with:
+          folder: cases
+          source-link: https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/cases/{path}#L{line}
+
+  tags:
+    name: list the tags to publish
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: list
+        env:
+          TAGS: ${{ inputs.tags }}
+        run: |
+          if [ "$TAGS" = all ]; then
+            TAGS=$(git ls-remote --tags --refs origin 'refs/tags/v*' | sed 's#.*refs/tags/##')
+          fi
+          echo "list=$(printf '%s\n' $TAGS | jq -R . | jq -cs 'map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+
+  backfill:
+    name: publish ${{ matrix.tag }}
+    needs: tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: read
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.tags.outputs.list) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Take the cases of the tag
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          git fetch --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          rm -rf cases
+          git checkout "$TAG" -- cases
+      - uses: marlon-sousa/gherkin-glass-action/publish@v2
+        with:
+          folder: cases
+          version-name: ${{ matrix.tag }}
+          source-link: https://github.com/${{ github.repository }}/blob/${{ matrix.tag }}/cases/{path}#L{line}
