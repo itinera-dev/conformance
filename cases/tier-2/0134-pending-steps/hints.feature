@@ -13,7 +13,7 @@ Feature: The hint a pending step attaches
     And the workflow allows pending steps
     And step "payment" may be pending, with a pending budget of 3
 
-  Scenario: step_pending carries the hint, and on step pending receives it
+  Scenario: The hint a pending step attaches is reported, and the pending hook receives it
     Given step "payment" attempts:
       | attempt | outcome | hint                |
       | 1       | pending | {"retry after": 30} |
@@ -30,7 +30,7 @@ Feature: The hint a pending step attaches
     And the hook "on step pending" of policy "pace" received the hint {"retry after": 30}
     And the journey succeeded
 
-  Scenario: On step pending receives no hint when the step attached none
+  Scenario: The pending hook receives no hint when the step attached none
     Given step "payment" attempts:
       | attempt | outcome |
       | 1       | pending |
@@ -45,7 +45,7 @@ Feature: The hint a pending step attaches
     And the journey succeeded
 
   @non-value
-  Scenario: A hint that is not a value aborts the journey with not a value
+  Scenario: A hint that is not a value aborts the journey
     Given step "payment" reports pending with a hint that is not a value
     When the workflow runs
     Then the events include, in order:

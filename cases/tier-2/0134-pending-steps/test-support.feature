@@ -66,7 +66,7 @@ Feature: Pending steps in test support
       | invoice abandoned                            |
       | journey failed at payment: pending exhausted |
 
-  Scenario: A scripted pending ending, with a hint, defers the step
+  Scenario: A script may make an attempt report pending with a hint, and the step is deferred
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -84,7 +84,7 @@ Feature: Pending steps in test support
       | step_succeeded | payment | 2       |               |
     And the journey succeeded
 
-  Scenario: The attempts a step can have count its pending budget
+  Scenario: A script must say what happens on every attempt the pending budget allows
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -98,7 +98,7 @@ Feature: Pending steps in test support
       | mistake          | step    | attempt |
       | attempt left out | payment | 2       |
 
-  Scenario: A scripted pending ending for a step not declared may be pending is a mistake in the test
+  Scenario: Scripting pending for a step not declared as one that may be pending is a mistake in the test
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |
@@ -110,7 +110,7 @@ Feature: Pending steps in test support
       | mistake              | step    |
       | pending not declared | payment |
 
-  Scenario: A scripted pending ending for a rescue step is a mistake in the test
+  Scenario: Scripting pending for a rescue step is a mistake in the test
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment | success |

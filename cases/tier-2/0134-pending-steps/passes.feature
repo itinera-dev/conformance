@@ -11,7 +11,7 @@ Feature: The ordered pass and the scheduled pass
   only the ordered pass. The runner's clock starts at
   2026-01-01T00:00:00.000Z and moves only when the executor waits.
 
-  Scenario: The ordered pass moves past a pending step, and the scheduled pass returns to it
+  Scenario: The ordered pass moves on past a pending step, and the scheduled pass comes back to it
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment |         |
@@ -69,7 +69,7 @@ Feature: The ordered pass and the scheduled pass
       | attempt_started | charge | 1       |        |                |         |
 
   @proposal-0133
-  Scenario: A journey that fails in its before journey hooks has no pass
+  Scenario: A journey failed by its before journey hook starts no pass
     Given the workflow policies and their hooks:
       | policy | hook           | returns      | code      |
       | check  | before journey | FailWorkflow | bad input |
@@ -81,7 +81,7 @@ Feature: The ordered pass and the scheduled pass
     Then the reporter "trace" did not receive the event "pass_started"
     And the journey failed
 
-  Scenario: The scheduled pass starts only once the ordered pass has reached its end
+  Scenario: The scheduled pass starts only once the ordered pass has given every step its turn
     Given a workflow "orders" with the steps:
       | step     | outcome |
       | payment  |         |

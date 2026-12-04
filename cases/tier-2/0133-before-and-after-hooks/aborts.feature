@@ -10,7 +10,7 @@ Feature: After hooks after an abort
   since `journey_aborted` is the last event. An abort caused by an after hook
   runs the remaining after hooks the same way.
 
-  Scenario: An abort during an attempt runs the after hooks of every level once, nested
+  Scenario: Even after an abort during an attempt, each after hook runs once, innermost first, with the ending aborted
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | before step     |
@@ -51,7 +51,7 @@ Feature: After hooks after an abort
     And the last event is "journey_aborted"
     And the journey was aborted with the abort reason "required data missing"
 
-  Scenario: After an abort, the after hooks' requests for data are answered absent
+  Scenario: After an abort, the after hooks receive no data from the workflow, even when it exists
     Given a step policy "tx" defines the hook "after attempt"
     Given a workflow policy "audit" defines the hook "after journey"
     Given the hooks request:
@@ -83,7 +83,7 @@ Feature: After hooks after an abort
     And no event carries the message "rolled back"
     And the journey was aborted with the abort reason "required data missing"
 
-  Scenario: An after hook that fails after an abort does not change the abort, and the others still run
+  Scenario: An after hook that fails with an error after an abort leaves the abort as it was, and the other after hooks still run
     Given the step policies and their hooks:
       | policy | hook          | fails with |
       | tx     | after attempt |            |
@@ -102,7 +102,7 @@ Feature: After hooks after an abort
     And the last event is "journey_aborted"
     And the journey was aborted with the abort reason "required data missing"
 
-  Scenario: An after-only policy whose instance for the attempt was never built runs nothing
+  Scenario: An after attempt hook does not run when its policy was never built for the attempt
     Given the step policies and their hooks:
       | policy | hook            |
       | broken | on step success |
@@ -115,7 +115,7 @@ Feature: After hooks after an abort
     Then the hook "after attempt" of policy "closer" was not called
     And the journey was aborted with the abort reason "policy could not be built"
 
-  Scenario: An abort caused by an after hook runs the remaining after hooks
+  Scenario: When an after attempt hook aborts the journey, the remaining after hooks still run and the step's contributions are not committed
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |

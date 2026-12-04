@@ -16,7 +16,7 @@ Feature: Steps that wait for pending steps
     And the workflow allows pending steps
     And step "payment" may be pending, with a pending budget of 3
 
-  Scenario: A step waits for a pending step, and runs once it has succeeded
+  Scenario: A step that waits for a pending step runs once that step has succeeded
     Given step "payment" attempts:
       | attempt | outcome |
       | 1       | pending |
@@ -38,7 +38,7 @@ Feature: Steps that wait for pending steps
     And step "receipt" ended as succeeded after 1 attempts
     And the journey succeeded
 
-  Scenario: An awaited step that skips releases the step waiting for it
+  Scenario: When the step being waited for skips, the waiting step runs
     Given step "payment" attempts:
       | attempt | outcome |
       | 1       | pending |
@@ -55,7 +55,7 @@ Feature: Steps that wait for pending steps
     And step "payment" ended as skipped after 2 attempts
     And the journey succeeded
 
-  Scenario: A step whose awaited step is already done is not waiting
+  Scenario: A step does not wait for a step that has already succeeded
     Given step "payment" succeeds
     And step "receipt" may be pending, with a pending budget of 3
     And step "receipt" waits for the steps "payment"
@@ -67,7 +67,7 @@ Feature: Steps that wait for pending steps
     And the journey succeeded
 
   @proposal-0133
-  Scenario: A bypassed awaited step is done, so the step waiting for it runs in the ordered pass
+  Scenario: A step does not wait for a step that was bypassed, and runs in the ordered pass
     Given step "payment" succeeds
     Given the step policies and their hooks:
       | policy | hook        | returns | code         |
@@ -87,7 +87,7 @@ Feature: Steps that wait for pending steps
     And the journey succeeded
 
   @proposal-0133
-  Scenario: A waiting step's before step hooks run before step_waiting
+  Scenario: A step that has to wait runs its before step hooks once, before it starts waiting
     Given step "payment" attempts:
       | attempt | outcome |
       | 1       | pending |
