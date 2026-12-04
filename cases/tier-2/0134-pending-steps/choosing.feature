@@ -13,7 +13,7 @@ Feature: Choosing which step to try next in the scheduled pass
   moment it waits for. The tie-break by earlier nbf needs attempts that take
   time, which proposal 0135 adds, and is checked with its cases.
 
-  Scenario: A step is tried again only once its nbf has passed, and the executor waits for it
+  Scenario: A pending step is tried again only once its not-before time has come, and the journey waits until then
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment |         |
@@ -37,7 +37,7 @@ Feature: Choosing which step to try next in the scheduled pass
       | step_succeeded  | payment | 2       |      |                          |        |                |                          | 2026-01-01T00:00:05.000Z |
     And the journey succeeded
 
-  Scenario: Weight never lets a step be chosen before its nbf
+  Scenario: A heavier step is still never tried before its not-before time
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -65,7 +65,7 @@ Feature: Choosing which step to try next in the scheduled pass
       | step_succeeded  | payment | 2       |                          |                          |
     And the journey succeeded
 
-  Scenario: Among eligible steps of one round, the greater weight is chosen first
+  Scenario: Of the eligible steps, the heavier is tried first
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -89,7 +89,7 @@ Feature: Choosing which step to try next in the scheduled pass
       | step_selected | payment | 2       | 0     | 0                |         | default    |
     And the journey succeeded
 
-  Scenario: Among eligible steps of one round and one weight, declared order decides
+  Scenario: Of eligible steps of equal weight, the one declared first is tried first
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -112,7 +112,7 @@ Feature: Choosing which step to try next in the scheduled pass
       | step_selected | invoice | 2       |         |
     And the journey succeeded
 
-  Scenario: A light step is lifted by the weight of a heavy step that waits for it
+  Scenario: A step takes the weight of a heavier step that waits for it
     Given a workflow "orders" with the steps:
       | step   | outcome |
       | audit  |         |
@@ -146,7 +146,7 @@ Feature: Choosing which step to try next in the scheduled pass
     And step "notify" ended as succeeded after 1 attempts
     And the journey succeeded
 
-  Scenario: Every eligible step is tried once before any is tried again, whatever its weight
+  Scenario: Every eligible step is tried once before any is tried a second time, whatever its weight
     Given a workflow "orders" with the steps:
       | step    |
       | payment |

@@ -8,7 +8,7 @@ Feature: A journey that ends while steps are pending
   `abandoned`; then the journey's end. An abort ends the journey at once with no
   `step_abandoned`, and a `Pending` or `Waiting` step becomes `Aborted`.
 
-  Scenario: A failure abandons the pending steps, the last to begin first
+  Scenario: When a step fails, the journey ends and its pending steps are abandoned, the most recent first
     Given a step policy "alarm" defines the hook "on step failure"
     Given a workflow "orders" with the steps:
       | step     | policies |
@@ -69,7 +69,7 @@ Feature: A journey that ends while steps are pending
       | journey_failed | shipping |        |               |
     And the hook "after step" of policy "tx" received the endings "abandoned"
 
-  Scenario: FinishWorkflow abandons the pending steps, decided by the hook that returned it
+  Scenario: A success hook that returns FinishWorkflow ends the journey and abandons its pending steps
     Given the step policies and their hooks:
       | policy | hook            | returns        |
       | done   | on step success | FinishWorkflow |
@@ -91,7 +91,7 @@ Feature: A journey that ends while steps are pending
     And step "payment" ended as abandoned after 1 attempts
     And the journey succeeded
 
-  Scenario: An awaited step that fails ends the journey, and the step waiting for it is abandoned
+  Scenario: When a step that another waits for fails, the journey fails and the waiting step is abandoned without running
     Given a workflow "orders" with the steps:
       | step    | outcome |
       | payment |         |
@@ -117,7 +117,7 @@ Feature: A journey that ends while steps are pending
     And the result names the failed step "payment" with the code "declined"
 
   @proposal-0133
-  Scenario: An abort while a step is pending emits no step_abandoned, and the pending step is aborted
+  Scenario: When the journey is aborted, a pending step ends as aborted, not abandoned
     Given the step policies and their hooks:
       | policy | hook       |
       | tx     | after step |
