@@ -1,0 +1,14 @@
+# The scenario pages, built by gherkin-glass (FORMAT.md, "The scenario pages").
+# The workflows Pages and Preview give each build its version and its source link.
+input = "cases"
+title = "Itinera conformance cases"
+
+[[tag_links]]
+pattern = '@proposal-0*(\d+)'
+address = "https://github.com/itinera-dev/spec/issues/$1"
+text = "Proposal $1 in the specification"
+
+[[tag_links]]
+pattern = '@spec-defect-0*(\d+)'
+address = "https://github.com/itinera-dev/spec/issues/$1"
+text = "Spec defect $1 in the specification"
