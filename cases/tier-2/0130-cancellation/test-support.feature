@@ -57,7 +57,7 @@ Feature: Cancellation in test support
     And the run ended as cancelled
 
   @language-checkpoint
-  Scenario: A scripted attempt that waits for cancellation, in a scripted run whose journey is cancelled
+  Scenario: A scripted run whose journey is cancelled says so, and keeps the record of the attempts made
     Given a workflow "orders" with the steps:
       | step   | outcome |
       | charge | success |

@@ -11,7 +11,7 @@ Feature: A cancellation delivered inside custom code
   scenarios, saying so in its tech spec.
 
   @proposal-0133
-  Scenario: A cancellation delivered inside a step ends its attempt with no outcome fact
+  Scenario: A cancellation the language delivers inside a running step ends the attempt with no outcome, and nothing is retried or rescued
     Given the step policies and their hooks:
       | policy | hook                         |
       | tx     | after attempt                |
@@ -43,7 +43,7 @@ Feature: A cancellation delivered inside custom code
     And step "charge" ended as abandoned after 1 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation delivered inside a service provider cancels the journey
+  Scenario: A cancellation the language delivers inside a service provider cancels the journey instead of failing the provider
     Given the service provider "stock" makes a labeller for "labels", for each attempt
     And the service provider "stock" emits journey_info "reserving"
     And the service provider "stock" waits for cancellation
@@ -62,7 +62,7 @@ Feature: A cancellation delivered inside custom code
     And the reporter "trace" did not receive the event "journey_aborted"
     And the run ended as cancelled
 
-  Scenario: A cancellation delivered inside a hook is not hook failed
+  Scenario: A cancellation the language delivers inside an outcome hook cancels the journey instead of aborting it
     Given a step policy "notify" defines the hook "on step success"
     And the hook "on step success" of policy "notify" emits journey_info "sending"
     And the hook "on step success" of policy "notify" waits for cancellation
@@ -80,7 +80,7 @@ Feature: A cancellation delivered inside custom code
     And the run ended as cancelled
 
   @proposal-0133
-  Scenario: A cancellation delivered inside an after hook during the normal flow runs the rest of its level in cleanup
+  Scenario: A cancellation the language delivers inside an after attempt hook still lets the remaining after hooks run, with the ending cancelled
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -102,7 +102,7 @@ Feature: A cancellation delivered inside custom code
     And the hook "after step" of policy "tx" received the endings "cancelled"
     And the run ended as cancelled
 
-  Scenario: The language's cancellation failure without a triggered token is an ordinary abnormal termination
+  Scenario: The language's cancellation error, when the journey was not cancelled, is an ordinary abnormal termination
     Given a workflow "orders" with the steps:
       | step   |
       | charge |

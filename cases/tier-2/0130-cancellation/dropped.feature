@@ -1,5 +1,5 @@
 @tier-2 @proposal-0130
-Feature: A dropped journey and on journey dropped
+Feature: A dropped journey and its drop hook
   Checks proposal 0130 (cancelling a journey): where a language lets a caller
   drop a running journey, the journey stops where it is: no further event is
   delivered and none of the hooks of proposal 0133 run. The one thing that
@@ -11,7 +11,7 @@ Feature: A dropped journey and on journey dropped
   `@dropped-journey` as impossible, with its proof.
 
   @dropped-journey @proposal-0133
-  Scenario: A dropped journey runs on journey dropped once, and nothing else
+  Scenario: A dropped journey runs only its drop hook, once
     Given a step policy "tx" defines the hook "after step"
     Given the workflow policies and their hooks:
       | policy | hook               |
@@ -35,7 +35,7 @@ Feature: A dropped journey and on journey dropped
     And the last event is "step_succeeded"
 
   @dropped-journey
-  Scenario: On journey dropped calls a role of the workflow
+  Scenario: The drop hook may call a role of the workflow
     Given a workflow policy "guard" defines the hook "on journey dropped"
     And the hook "on journey dropped" of policy "guard" requests the role "alerts" and calls its operation "page"
     Given a workflow "orders" with the policies "guard" and the steps:
@@ -46,7 +46,7 @@ Feature: A dropped journey and on journey dropped
     When the workflow runs
     Then the operation "page" of the role "alerts" was called 1 times
 
-  Scenario: On journey dropped does not run when the journey succeeds
+  Scenario: The drop hook does not run when the journey succeeds
     Given a workflow policy "guard" defines the hook "on journey dropped"
     Given a workflow "orders" with the policies "guard" and the steps:
       | step   |
@@ -57,7 +57,7 @@ Feature: A dropped journey and on journey dropped
     When the workflow runs
     Then the hook "on journey dropped" of policy "guard" was not called
 
-  Scenario: On journey dropped does not run when the journey fails
+  Scenario: The drop hook does not run when the journey fails
     Given a workflow policy "guard" defines the hook "on journey dropped"
     Given a workflow "orders" with the policies "guard" and the steps:
       | step   |
@@ -68,7 +68,7 @@ Feature: A dropped journey and on journey dropped
     When the workflow runs
     Then the hook "on journey dropped" of policy "guard" was not called
 
-  Scenario: On journey dropped does not run when the journey is aborted
+  Scenario: The drop hook does not run when the journey is aborted
     Given a workflow policy "guard" defines the hook "on journey dropped"
     Given a workflow "orders" with the policies "guard" and the steps:
       | step   | inputs          | outcome |
@@ -78,7 +78,7 @@ Feature: A dropped journey and on journey dropped
     Then the hook "on journey dropped" of policy "guard" was not called
     And the journey was aborted with the abort reason "required data missing"
 
-  Scenario: On journey dropped does not run when the journey is cancelled
+  Scenario: The drop hook does not run when the journey is cancelled
     Given a workflow policy "guard" defines the hook "on journey dropped"
     Given a workflow "orders" with the policies "guard" and the steps:
       | step   | outcome |
@@ -88,7 +88,7 @@ Feature: A dropped journey and on journey dropped
     Then the hook "on journey dropped" of policy "guard" was not called
     And the run ended as cancelled
 
-  Scenario: On journey dropped is defined at most once per workflow
+  Scenario: Two workflow policies that both define the drop hook are refused
     Given the workflow policies and their hooks:
       | policy | hook               |
       | guard  | on journey dropped |
@@ -102,7 +102,7 @@ Feature: A dropped journey and on journey dropped
       | hook defined twice |
 
   @asynchronous-drop-hook
-  Scenario: An asynchronous on journey dropped is refused
+  Scenario: An asynchronous drop hook is refused
     Given a workflow policy "guard" defines the hook "on journey dropped"
     And the hook "on journey dropped" of policy "guard" is asynchronous
     Given a workflow "orders" with the policies "guard" and the steps:
@@ -114,7 +114,7 @@ Feature: A dropped journey and on journey dropped
       | asynchronous drop hook |
 
   @asynchronous-drop-hook
-  Scenario: An asynchronous role operation called by on journey dropped is refused
+  Scenario: A drop hook that calls an asynchronous role operation is refused
     Given a workflow policy "guard" defines the hook "on journey dropped"
     And the hook "on journey dropped" of policy "guard" requests the role "alerts" and calls its operation "page"
     Given a workflow "orders" with the policies "guard" and the steps:

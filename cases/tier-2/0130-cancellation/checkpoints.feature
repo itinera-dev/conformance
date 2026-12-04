@@ -1,5 +1,5 @@
 @tier-2 @proposal-0130 @proposal-0133
-Feature: A cancellation honoured at an executor checkpoint
+Feature: A journey cancelled while none of its own code is running
   Checks proposal 0130 (cancelling a journey): when the caller triggers the
   journey's cancellation token after `journey_started`, the journey stops at
   the next checkpoint. What comes after that checkpoint does not run: no
@@ -10,7 +10,7 @@ Feature: A cancellation honoured at an executor checkpoint
   reaction to an event: the token is triggered before the recording reporter
   returns from it, so the journey cannot pass its next checkpoint first.
 
-  Scenario: A cancellation after a step returns keeps its outcome fact, and nothing follows from it
+  Scenario: A journey cancelled right after a step succeeds still reports the success, but commits nothing and runs no outcome hook, only the after hooks
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | after attempt   |
@@ -52,7 +52,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "ship" ended as not executed after 0 attempts
     And the run ended as cancelled
 
-  Scenario: After attempt may read what a returned attempt reported when the journey is cancelled
+  Scenario: When the journey is cancelled right after an attempt fails, the after attempt hook still receives its reason and contributions
     Given the step policies and their hooks:
       | policy | hook          |
       | tx     | after attempt |
@@ -72,7 +72,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And the hook "after attempt" of policy "tx" received step data "receipt" = "R-1"
     And the run ended as cancelled
 
-  Scenario: A cancellation after a failure retries nothing
+  Scenario: A journey cancelled right after a failed attempt does not retry it
     Given a step policy "tx" defines the hook "on step retry"
     Given a workflow "orders" with the steps:
       | step   | policies |
@@ -93,7 +93,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And the reporter "trace" received the event "attempt_started" 1 times
     And the run ended as cancelled
 
-  Scenario: A cancellation before a retry's attempt starts no attempt
+  Scenario: A journey cancelled once a retry is decided starts no further attempt
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
@@ -112,7 +112,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "charge" ended as abandoned after 1 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation before a rescue starts no rescue step
+  Scenario: A journey cancelled once a rescue is decided does not run the rescue step
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
@@ -130,7 +130,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "charge_rescue" was built 0 times, each time as a new instance
     And the run ended as cancelled
 
-  Scenario: A cancellation before a hook calls neither it nor the hooks after it, and no after step runs twice
+  Scenario: A journey cancelled just before a success hook does not call it, and the step stays succeeded, its after step hooks run only once
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | after step      |
@@ -153,7 +153,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "charge" ended as succeeded after 1 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation before on step failure leaves the step given up, and runs no after step again
+  Scenario: A journey cancelled just before a failure hook does not call it, and the step stays failed, its after step hooks run only once
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | after step      |
@@ -180,7 +180,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "charge" ended as failed after 1 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation before a step's turn leaves it not executed, and none of its hooks run
+  Scenario: A journey cancelled before a step's turn leaves that step not executed, and none of its hooks run
     Given the step policies and their hooks:
       | policy | hook            |
       | done   | on step success |
@@ -204,7 +204,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "ship" ended as not executed after 0 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation before building an attempt leaves it with no outcome fact, and runs the after hooks whose instances exist
+  Scenario: A journey cancelled as an attempt starts, before anything is built, runs only the after hooks of the policies already built
     Given the step policies and their hooks:
       | policy | hook           |
       | tx     | before attempt |
@@ -233,7 +233,7 @@ Feature: A cancellation honoured at an executor checkpoint
     And step "charge" ended as abandoned after 1 attempts
     And the run ended as cancelled
 
-  Scenario: A cancellation while a rescue step runs abandons it, and journey_cancelled names it with the step it rescues
+  Scenario: A journey cancelled while a rescue step runs abandons the rescue step, and the cancellation names it and the step it rescues
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
