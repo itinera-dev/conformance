@@ -1,9 +1,9 @@
 name: Preview
 
-# Publishes a preview of the scenario pages of each pull request, the whole
-# suite as the pull request leaves it, at cases/previews/pr-<number>/ on
-# gh-pages, gives its address in a comment, and removes it when the pull
-# request closes (FORMAT.md, "The scenario pages").
+# Publishes a preview of the scenario pages of each pull request, the feature
+# files it adds or changes, at cases/previews/pr-<number>/ on gh-pages, gives
+# its address in a comment, and removes it when the pull request closes
+# (FORMAT.md, "The scenario pages").
 
 on:
   pull_request:
@@ -30,4 +30,5 @@ jobs:
       - uses: marlon-sousa/gherkin-glass-action/preview@6dc02e582f5c3917fe4ac0f7dcadf9110633175b # v2.1.0
         with:
           folder: cases
+          changed-only: true
           source-link: https://github.com/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}/cases/{path}#L{line}
