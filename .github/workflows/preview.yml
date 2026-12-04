@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: marlon-sousa/gherkin-glass-action/preview@6dc02e582f5c3917fe4ac0f7dcadf9110633175b # v2.1.0
+      - uses: marlon-sousa/gherkin-glass-action/preview@v2
         with:
           folder: cases
           changed-only: true
