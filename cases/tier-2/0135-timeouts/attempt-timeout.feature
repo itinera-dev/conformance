@@ -67,7 +67,7 @@ Feature: The attempt timeout
     And the result's failure carries no reason
     And the result's failure carries no error
 
-  Scenario: An attempt over its timeout is not retried, whatever retry budget is left
+  Scenario: An attempt over its timeout is not retried, even when retries remain
     Given a step policy "tx" defines the hook "on step retry"
     Given a workflow "orders" with the steps:
       | step   | policies |
@@ -105,7 +105,7 @@ Feature: The attempt timeout
     And the result's failure has the cause "attempt timed out"
 
   @proposal-0134
-  Scenario: A pending attempt over its timeout is not deferred
+  Scenario: An attempt that reports pending after its timeout gives the step up instead of deferring it
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -124,7 +124,7 @@ Feature: The attempt timeout
       | step_given_up     | payment | 1       | attempt timed out |
     And the reporter "trace" did not receive the event "step_deferred"
 
-  Scenario: The time input adapters and service providers take counts against the attempt
+  Scenario: Time spent in input adapters and service providers counts against the attempt timeout
     Given the input adapter "prices" returns 42 when step "charge" requests "amount"
     And the input adapter "prices" takes 600 ms when step "charge" requests "amount"
     Given the service provider "stock" makes a labeller for "labels", for each attempt
@@ -143,7 +143,7 @@ Feature: The attempt timeout
     And the result's failure has the cause "attempt timed out"
 
   @proposal-0133
-  Scenario: The time before attempt hooks take does not count against the attempt
+  Scenario: Time spent in before attempt hooks does not count against the attempt timeout
     Given the step policies and their hooks:
       | policy | hook           | duration |
       | tx     | before attempt | 2000 ms  |
@@ -177,7 +177,7 @@ Feature: The attempt timeout
     Then the reporter "trace" did not receive the event "attempt_timed_out"
     And the journey succeeded
 
-  Scenario: FailWorkflow from on step failure after a timed out attempt keeps the cause attempt timed out on step_given_up
+  Scenario: A failure hook that returns FailWorkflow after a timeout fails the journey with its own reason, and the step stays given up for the timeout
     Given the step policies and their hooks:
       | policy | hook            | returns      | code     |
       | tx     | on step failure | FailWorkflow | too slow |

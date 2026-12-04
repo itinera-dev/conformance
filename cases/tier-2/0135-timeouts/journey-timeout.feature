@@ -13,7 +13,7 @@ Feature: The journey timeout
   or a hook is scripted to take, as well as when the executor waits.
 
   @proposal-0133
-  Scenario: A journey timeout found after a step returns gives the step up with no outcome hook
+  Scenario: A journey that runs out of time during a step fails when the step returns, without calling any outcome hook
     Given the step policies and their hooks:
       | policy | hook            |
       | tx     | after attempt   |
@@ -61,7 +61,7 @@ Feature: The journey timeout
     And the result's failure carries no reason
     And the result's failure carries no error
 
-  Scenario: A journey timeout found between attempts gives the step up, naming its last attempt
+  Scenario: A journey that runs out of time between two attempts gives the step up before the next one
     Given the step policies and their hooks:
       | policy | hook          | duration |
       | tx     | on step retry | 2000 ms  |
@@ -86,7 +86,7 @@ Feature: The journey timeout
     And step "charge" ended as failed after 1 attempts
 
   @proposal-0134
-  Scenario: A journey timeout while waiting for an nbf ends the wait at once and abandons the pending steps
+  Scenario: A journey that runs out of time while waiting for a pending step stops waiting at once and abandons its pending steps
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
@@ -111,7 +111,7 @@ Feature: The journey timeout
     And step "payment" ended as abandoned after 1 attempts
     And the result's failure has the cause "journey timed out"
 
-  Scenario: A journey timeout found while a rescue step runs abandons it and gives up the step it rescues
+  Scenario: A journey that runs out of time during a rescue step abandons the rescue step and gives up the step it rescues
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
@@ -135,7 +135,7 @@ Feature: The journey timeout
     And step "charge_rescue" ended as abandoned after 1 attempts
     And step "charge" ended as failed after 1 attempts
 
-  Scenario: The journey timeout is checked before the attempt timeout
+  Scenario: When both timeouts have passed, the journey timeout is the one reported
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
@@ -151,7 +151,7 @@ Feature: The journey timeout
     And the result's failure has the cause "journey timed out"
 
   @proposal-0130
-  Scenario: Cancellation is checked before the journey timeout
+  Scenario: A journey cancelled after its timeout has passed ends as cancelled
     Given a workflow "orders" with the steps:
       | step   |
       | charge |
@@ -169,7 +169,7 @@ Feature: The journey timeout
     And the run ended as cancelled
 
   @proposal-0133
-  Scenario: A journey timeout that passes once after journey has started changes nothing
+  Scenario: A journey timeout that passes while the after journey hooks run changes nothing
     Given the workflow policies and their hooks:
       | policy | hook          | duration |
       | audit  | after journey | 10000 ms |

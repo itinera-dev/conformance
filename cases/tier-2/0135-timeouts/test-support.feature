@@ -41,7 +41,7 @@ Feature: Timeouts in test support
       | charge given up: journey timed out                  |
       | journey failed at charge: journey timed out         |
 
-  Scenario: A scripted attempt that takes longer than its timeout
+  Scenario: A scripted attempt that takes longer than its timeout times out
     Given a workflow "orders" with the steps:
       | step   | outcome |
       | charge | success |

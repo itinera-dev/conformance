@@ -6,7 +6,7 @@ Feature: Choosing pending steps while attempts take time
   pending deadline is checked only when a pending is deferred, so a step chosen
   after its deadline because others ran first is still tried.
 
-  Scenario: Among eligible steps of one round and one weight, the earlier nbf is chosen first
+  Scenario: Of eligible steps of equal weight, the one eligible first is tried first
     Given a workflow "orders" with the steps:
       | step    |
       | invoice |
@@ -40,7 +40,7 @@ Feature: Choosing pending steps while attempts take time
       | step_selected  | invoice | 2       |         |                          |
     And the journey succeeded
 
-  Scenario: A step chosen after its pending deadline because others ran first is still tried
+  Scenario: A step still runs when other steps keep it waiting past its pending deadline
     Given a workflow "orders" with the steps:
       | step    |
       | payment |
