@@ -35,7 +35,7 @@ jobs:
       pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: marlon-sousa/gherkin-glass-action/publish@4d391de867bb4eb80201b189fbed0ca8ef72a67d # v2.2.0
+      - uses: marlon-sousa/gherkin-glass-action/publish@v2
         with:
           folder: cases
           source-link: https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/cases/{path}#L{line}
@@ -80,7 +80,7 @@ jobs:
           git fetch --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
           rm -rf cases
           git checkout "$TAG" -- cases
-      - uses: marlon-sousa/gherkin-glass-action/publish@4d391de867bb4eb80201b189fbed0ca8ef72a67d # v2.2.0
+      - uses: marlon-sousa/gherkin-glass-action/publish@v2
         with:
           folder: cases
           version-name: ${{ matrix.tag }}
